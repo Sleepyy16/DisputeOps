@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useDisputeStore } from "@/store/useDisputeStore";
 
 const NAV_ROUTES = [
-  { href: "/", label: "Antrean" },
+  { href: "/antrean", label: "Antrean" },
   { href: "/policies", label: "Kebijakan" },
   { href: "/audit", label: "Audit" },
 ];
@@ -97,10 +97,7 @@ export function TopBar() {
             className="inline-flex items-center gap-1 rounded-full bg-[var(--band)] p-1"
           >
             {NAV_ROUTES.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
+              const active = pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}

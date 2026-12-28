@@ -371,7 +371,7 @@ export default function DisputeControlRoomPage({
           {error ?? "Tiket tidak ditemukan"}
         </p>
         <Link
-          href="/"
+          href="/antrean"
           className="mt-5 inline-flex h-[46px] items-center rounded-full bg-[var(--ink)] px-6 text-[14px] font-semibold text-[var(--on-ink)]"
         >
           Kembali ke antrean
@@ -446,7 +446,7 @@ export default function DisputeControlRoomPage({
   return (
     <div className="space-y-6">
       <Link
-        href="/"
+        href="/antrean"
         className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--band)]"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
