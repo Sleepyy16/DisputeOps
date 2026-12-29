@@ -5,10 +5,7 @@ import { Check, Copy } from "lucide-react";
 
 export interface TraceStep {
   id: string;
-  toolName:
-    | "cek_resi_ekspedisi"
-    | "kueri_riwayat_fraud"
-    | "verifikasi_foto_bukti";
+  toolName: string;
   subtitle: string;
   status: "idle" | "running" | "ok" | "flag";
   latencyMs?: number;
@@ -102,8 +99,8 @@ export function LiveTracePipeline({
         </span>
       </div>
 
-      {/* 3-Step Pipeline matching prototype geometry */}
-      <div className="grid grid-cols-1 items-center gap-2.5 md:grid-cols-[1fr_36px_1fr_36px_1fr] md:gap-0">
+      {/* 4-Step Pipeline matching backend investigation tools */}
+      <div className="grid grid-cols-1 items-center gap-2.5 sm:grid-cols-2 xl:grid-cols-[1fr_20px_1fr_20px_1fr_20px_1fr] xl:gap-0">
         {steps.map((step, idx) => {
           const isClickable = step.status === "ok" || step.status === "flag";
           const isSelected = activeTraceStep === idx && isClickable;
@@ -142,9 +139,14 @@ export function LiveTracePipeline({
               {idx < steps.length - 1 ? (
                 <div
                   aria-hidden="true"
-                  className="hidden h-5 w-9 items-center justify-center md:flex"
+                  className="hidden h-5 w-5 items-center justify-center xl:flex"
                 >
-                  <svg width="36" height="20" viewBox="0 0 36 20">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 36 20"
+                    preserveAspectRatio="none"
+                  >
                     <line
                       x1="0"
                       y1="10"

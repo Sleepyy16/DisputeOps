@@ -98,9 +98,9 @@ Font dimuat via `next/font/google` (*self-hosted*): **Gabarito** (tampilan & ang
 ## 6. Anatomi Panggung Instrumen & Tokoh Perisai-Mata
 
 ### 6.1 Instrumen Panggung (`stage`)
-1. **Angka Skor Raksasa + Zona:** Digit 88px bergulir (*rolling*) dan memantul sekali (`scale 1 → 1.06 → 1`) jika melewati ambang `70`.
-2. **Meter Risiko 20-Sel:** 20 sel vertikal di dalam `--stage-well` (`height: 44px`), menyala berurutan dengan kilau `--sheen` 2px di sisi atas, dilengkapi *tick* skala `0 · 30 · 70 · 100`.
-3. **Alur *Live Trace* 3-Langkah:** 3 kartu *tool* (`cek_resi_ekspedisi`, `kueri_riwayat_fraud`, `verifikasi_foto_bukti`) dihubungkan garis SVG (`stroke-dashoffset`). Mengklik langkah yang selesai membuka inspektor JSON *inline* di dalam `--stage-well`.
+1. **Angka Skor Raksasa + Zona:** Digit 88px bergulir (*rolling*) dan memantul sekali (`scale 1 → 1.06 → 1`) jika melewati ambang risiko tinggi (`> mediumRiskMaxScore`, default `65`).
+2. **Meter Risiko 20-Sel:** 20 sel vertikal di dalam `--stage-well` (`height: 44px`), menyala berurutan dengan kilau `--sheen` 2px di sisi atas, dilengkapi *tick* skala dinamis `0 · 34 · 64 · 100` mengikuti kebijakan toko.
+3. **Alur *Live Trace* 4-Langkah:** 4 kartu *tool* (`check_courier_tracking`, `query_order_and_buyer`, `analyze_evidence_photo`, `check_store_policy`) dihubungkan garis SVG (`stroke-dashoffset`). Mengklik langkah yang selesai membuka inspektor JSON *inline* di dalam `--stage-well`.
 
 ### 6.2 Tokoh Agen: Perisai-Mata (SVG 96×114)
 Digambar sendiri sebagai SVG murni (`shape-rendering: geometricPrecision`) dengan badan perisai putih, *fill* level internal yang naik-turun sesuai status, dan 6 ekspresi reaktif:

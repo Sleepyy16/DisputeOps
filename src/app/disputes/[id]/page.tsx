@@ -286,10 +286,15 @@ export default function DisputeControlRoomPage({
         photo.toolOutput?.isDuplicateHash === true ||
         photo.toolOutput?.damageClearlyVisible === false);
 
+    const policyFlag =
+      policy &&
+      Array.isArray(policy.toolOutput?.violations) &&
+      policy.toolOutput.violations.length > 0;
+
     return [
       {
         id: "step-0",
-        toolName: "cek_resi_ekspedisi",
+        toolName: "check_courier_tracking",
         subtitle: "API Kurir & SLA",
         status:
           activeToolName === "check_courier_tracking"
@@ -304,32 +309,23 @@ export default function DisputeControlRoomPage({
       },
       {
         id: "step-1",
-        toolName: "kueri_riwayat_fraud",
-        subtitle: "DB Riwayat Pembeli",
+        toolName: "query_order_and_buyer",
+        subtitle: "DB Pesanan & Pembeli",
         status:
-          activeToolName === "query_order_and_buyer" ||
-          activeToolName === "check_store_policy"
+          activeToolName === "query_order_and_buyer"
             ? "running"
             : buyer
               ? buyerFlag
                 ? "flag"
                 : "ok"
               : "idle",
-        latencyMs:
-          buyer !== undefined
-            ? buyer.durationMs + (policy?.durationMs ?? 0)
-            : undefined,
-        payload: buyer
-          ? {
-              ...buyer.toolOutput,
-              ...(policy ? { store_policy: policy.toolOutput } : {}),
-            }
-          : undefined,
+        latencyMs: buyer?.durationMs,
+        payload: buyer ? buyer.toolOutput : undefined,
       },
       {
         id: "step-2",
-        toolName: "verifikasi_foto_bukti",
-        subtitle: "Vision & Garansi Toko",
+        toolName: "analyze_evidence_photo",
+        subtitle: "Vision & Duplikasi Foto",
         status:
           activeToolName === "analyze_evidence_photo"
             ? "running"
@@ -340,6 +336,21 @@ export default function DisputeControlRoomPage({
               : "idle",
         latencyMs: photo?.durationMs,
         payload: photo ? photo.toolOutput : undefined,
+      },
+      {
+        id: "step-3",
+        toolName: "check_store_policy",
+        subtitle: "Aturan Garansi Toko",
+        status:
+          activeToolName === "check_store_policy"
+            ? "running"
+            : policy
+              ? policyFlag
+                ? "flag"
+                : "ok"
+              : "idle",
+        latencyMs: policy?.durationMs,
+        payload: policy ? policy.toolOutput : undefined,
       },
     ];
   }, [liveTraces, activeToolName]);
@@ -413,7 +424,7 @@ export default function DisputeControlRoomPage({
   const sourceLabel = isInvestigating
     ? "Gemini + Fallback lokal · Berjalan"
     : detail.investigationSource === "ai"
-      ? "Sumber: AI Online (3 alat terverifikasi)"
+      ? "Sumber: AI Online (4 alat terverifikasi)"
       : detail.investigationSource === "fallback"
         ? "Sumber: Fallback lokal (deterministik)"
         : aiConfigured
@@ -536,6 +547,8 @@ export default function DisputeControlRoomPage({
         onToggleStep={setActiveTraceStep}
         reducedMotion={reducedMotion}
         isInvestigating={isInvestigating}
+        lowRiskMaxScore={detail.policy.lowRiskMaxScore}
+        mediumRiskMaxScore={detail.policy.mediumRiskMaxScore}
       />
 
       {/* 4. Workspace Area Below Stage (7 cols Left + 5 cols Right) */}

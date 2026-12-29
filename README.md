@@ -9,7 +9,9 @@
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20RLS-15803d?style=for-the-badge&logo=supabase)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)](LICENSE)
 
-[**🚀 Live Demo (Tanpa Login)**](https://disputeops-agent.vercel.app) · [**🎥 Video Demonstrasi**](#) · [**📐 Design System (`DESIGN.md`)**](DESIGN.md) · [**📄 PRD (`prd_disputeops_agent_v1.md`)**](prd_disputeops_agent_v1.md)
+[**📐 Design System (`DESIGN.md`)**](DESIGN.md) · [**🖥️ Frontend Spec (`FRONTEND.md`)**](FRONTEND.md) · [**📄 PRD (`prd_disputeops_agent_v1.md`)**](prd_disputeops_agent_v1.md)
+
+<sub>*Tautan Live Demo & Video Demonstrasi akan diperbarui saat rilis Preliminary.*</sub>
 
 </div>
 
@@ -105,6 +107,8 @@ GEMINI_MODEL=gemini-4-hydrogen
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
+> **Catatan Deployment Serverless (Vercel/dll.):** Penyimpanan fallback lokal `.data/` bersifat sementara (*ephemeral*) pada lingkungan serverless. Pastikan variabel lingkungan Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) dan `GEMINI_API_KEY` terpasang saat deployment agar persistensi basis data dan *tool calling* Gemini nyata berjalan stabil.
+
 ---
 
 ## 🚀 Getting Started
@@ -113,8 +117,8 @@ Ikuti langkah berikut untuk menjalankan **DisputeOps Agent** secara lokal:
 
 ```bash
 # 1. Clone repositori
-git clone https://github.com/username/disputeops-agent.git
-cd disputeops-agent
+git clone https://github.com/Sleepyy16/DisputeOps.git
+cd DisputeOps
 
 # 2. Pasang seluruh dependensi
 npm install
@@ -140,9 +144,9 @@ Buka [http://localhost:3000](http://localhost:3000) pada peramban Anda.
 ## 💡 Usage Example
 
 ### Alur Cepat di Antarmuka Web
-1. Buka dasbor `/` — 5 tiket komplain sintetis langsung tersedia.
-2. Pilih tiket **#DSP-1001 (Indikasi *Repeat Fraud*)**, lalu klik **Investigasi dengan Agen**.
-3. Amati panel **Live Trace** mengeksekusi 4 *tool* secara nyata hingga skor risiko `75 (HIGH)` muncul.
+1. Buka halaman utama `/` untuk melihat ringkasan arsitektur, lalu klik **Buka Antrean Klaim** menuju `/antrean` — 5 tiket komplain sintetis langsung tersedia.
+2. Pilih tiket **#DSP-1001 (Indikasi *Repeat Fraud*)**, lalu klik **Jalankan investigasi**.
+3. Amati panel **Alur eksekusi alat agen** mengeksekusi 4 *tool* (`check_courier_tracking`, `query_order_and_buyer`, `analyze_evidence_photo`, `check_store_policy`) secara nyata hingga skor risiko `75 (HIGH)` muncul.
 4. Sunting draf balasan pada panel **Gerbang HITL**, lalu tekan **Approve Reject**.
 5. Verifikasi status tiket berubah menjadi `RESOLVED`, metrik **Dana Terselamatkan** meningkat, dan entri tercatat di halaman `/audit`.
 
@@ -178,7 +182,7 @@ Aplikasi dirancang **Guest-First (Tanpa Login)** agar Dewan Juri dapat langsung 
 | Akses | Detail |
 | :--- | :--- |
 | **Mode Demo Publik** | Langsung buka URL *live deployment* — tidak perlu login. |
-| **Reset Data Demo** | Klik tombol **↻ Reset Demo** di bilah navigasi atas untuk mengembalikan 5 tiket ke kondisi awal. |
+| **Reset Data Demo** | Klik tombol **Reset Demo** di halaman `/antrean` untuk mengembalikan 5 tiket ke kondisi awal. |
 | **Akun Opsional (Jika Login)** | Email: `demo.seller@disputeops.id` · Password: `TechLeague2026!` |
 
 > **Deklarasi Data Sintetis:** Seluruh nama pembeli, nomor pesanan, resi ekspedisi, dan foto barang pada aplikasi ini adalah **100% data sintetis/fiktif** yang dibuat khusus untuk pengujian dan demonstrasi Tech League 2026.

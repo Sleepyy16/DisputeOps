@@ -10,6 +10,8 @@ export interface RiskMeter20Props {
   sourceLabel: string;
   reducedMotion?: boolean;
   isInvestigating?: boolean;
+  lowRiskMaxScore?: number;
+  mediumRiskMaxScore?: number;
 }
 
 const TOTAL_CELLS = 20;
@@ -34,7 +36,10 @@ export function RiskMeter20({
   sourceLabel,
   reducedMotion = false,
   isInvestigating = false,
+  lowRiskMaxScore = 34,
+  mediumRiskMaxScore = 64,
 }: RiskMeter20Props) {
+  const highRiskMin = mediumRiskMaxScore + 1;
   const target = score ?? 0;
   const [displayVal, setDisplayVal] = useState<number>(target);
   const [popped, setPopped] = useState(false);
@@ -67,7 +72,7 @@ export function RiskMeter20({
       const val = Math.round(eased * target);
       setDisplayVal(val);
 
-      if (val >= 70 && !didPop) {
+      if (val >= highRiskMin && !didPop) {
         didPop = true;
         setPopped(true);
       }
@@ -80,10 +85,14 @@ export function RiskMeter20({
     setPopped(false);
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [score, target, reducedMotion]);
+  }, [score, target, reducedMotion, highRiskMin]);
 
   const stepTone: Exclude<SignalTone, "neutral"> =
-    displayVal >= 70 ? "risk" : displayVal >= 35 ? "caution" : "safe";
+    displayVal > mediumRiskMaxScore
+      ? "risk"
+      : displayVal > lowRiskMaxScore
+        ? "caution"
+        : "safe";
   const activeTone: SignalTone =
     score === null ? "neutral" : displayVal === target ? tone : stepTone;
   const litCells =
@@ -165,7 +174,7 @@ export function RiskMeter20({
           })}
         </div>
 
-        {/* Scale ticks 0 · 30 · 70 · 100 with 1x5px vertical stem */}
+        {/* Scale ticks 0 · lowRiskMax · mediumRiskMax · 100 with 1x5px vertical stem */}
         <div
           aria-hidden="true"
           className="relative h-5 font-mono text-[13px] text-[var(--on-stage-2)]"
@@ -176,17 +185,17 @@ export function RiskMeter20({
           </span>
           <span
             className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
-            style={{ left: "30%" }}
+            style={{ left: `${lowRiskMaxScore}%` }}
           >
             <span className="mb-0.5 block h-[5px] w-px bg-[var(--stage-line)]" />
-            <span>30</span>
+            <span>{lowRiskMaxScore}</span>
           </span>
           <span
             className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
-            style={{ left: "70%" }}
+            style={{ left: `${mediumRiskMaxScore}%` }}
           >
             <span className="mb-0.5 block h-[5px] w-px bg-[var(--stage-line)]" />
-            <span>70</span>
+            <span>{mediumRiskMaxScore}</span>
           </span>
           <span className="absolute right-0 top-0 flex flex-col items-end">
             <span className="mb-0.5 block h-[5px] w-px bg-[var(--stage-line)]" />

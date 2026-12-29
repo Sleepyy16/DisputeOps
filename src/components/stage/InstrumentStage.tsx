@@ -24,6 +24,8 @@ export interface InstrumentStageProps {
   onToggleStep: (index: number | null) => void;
   reducedMotion: boolean;
   isInvestigating: boolean;
+  lowRiskMaxScore?: number;
+  mediumRiskMaxScore?: number;
 }
 
 export function InstrumentStage({
@@ -39,6 +41,8 @@ export function InstrumentStage({
   onToggleStep,
   reducedMotion,
   isInvestigating,
+  lowRiskMaxScore,
+  mediumRiskMaxScore,
 }: InstrumentStageProps) {
   return (
     <section
@@ -46,7 +50,7 @@ export function InstrumentStage({
       className="stage-surface rounded-[18px] p-5 md:rounded-[24px] md:p-7"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left 9 Columns: Score, 20-Cell Meter, 3-Step Trace */}
+        {/* Left 9 Columns: Score, 20-Cell Meter, 4-Step Trace */}
         <div className="flex flex-col gap-[22px] lg:col-span-9">
           <RiskMeter20
             score={score}
@@ -55,6 +59,8 @@ export function InstrumentStage({
             sourceLabel={sourceLabel}
             reducedMotion={reducedMotion}
             isInvestigating={isInvestigating}
+            lowRiskMaxScore={lowRiskMaxScore}
+            mediumRiskMaxScore={mediumRiskMaxScore}
           />
 
           <LiveTracePipeline
