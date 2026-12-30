@@ -15,7 +15,7 @@ export default function NotFound() {
         ini.
       </p>
       <Link
-        href="/"
+        href="/antrean"
         className="mt-6 inline-flex h-[46px] items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[14px] font-semibold text-[var(--on-ink)] transition hover:bg-[var(--ink-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)] focus-visible:ring-offset-2"
       >
         <ArrowLeft className="h-4 w-4 stroke-[2]" />

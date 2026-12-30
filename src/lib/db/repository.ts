@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -16,9 +17,18 @@ import type {
   StorePolicy,
 } from "@/lib/types";
 
-const DATA_DIR = path.resolve(process.cwd(), ".data");
-const STORE_PATH = path.join(DATA_DIR, "disputeops-store.json");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.NETLIFY,
+);
+const STORE_FILENAME = "disputeops-store.json";
+const FALLBACK_DATA_DIR = path.join(os.tmpdir(), "disputeops-data");
+const PRIMARY_DATA_DIR = IS_SERVERLESS
+  ? FALLBACK_DATA_DIR
+  : path.resolve(process.cwd(), ".data");
 
+let activeDataDir = PRIMARY_DATA_DIR;
 let memoryStore: DisputeOpsStore | null = null;
 
 export function normalizeDisputeId(id: string): string {
@@ -53,15 +63,24 @@ function readLocalStore(): DisputeOpsStore {
   if (memoryStore) {
     return structuredClone(memoryStore);
   }
-  try {
-    if (fs.existsSync(STORE_PATH)) {
-      const raw = fs.readFileSync(STORE_PATH, "utf-8");
-      const parsed = JSON.parse(raw) as DisputeOpsStore;
-      memoryStore = parsed;
-      return structuredClone(parsed);
+  const candidateDirs =
+    activeDataDir !== FALLBACK_DATA_DIR
+      ? [activeDataDir, FALLBACK_DATA_DIR]
+      : [activeDataDir];
+
+  for (const dir of candidateDirs) {
+    try {
+      const storePath = path.join(dir, STORE_FILENAME);
+      if (fs.existsSync(storePath)) {
+        const raw = fs.readFileSync(storePath, "utf-8");
+        const parsed = JSON.parse(raw) as DisputeOpsStore;
+        activeDataDir = dir;
+        memoryStore = parsed;
+        return structuredClone(parsed);
+      }
+    } catch {
+      // Fall back to next directory or fresh seed if unreadable/corrupted
     }
-  } catch {
-    // Fall back to fresh seed if corrupted
   }
   const initial = createInitialSeedState();
   writeLocalStore(initial);
@@ -70,11 +89,31 @@ function readLocalStore(): DisputeOpsStore {
 
 function writeLocalStore(store: DisputeOpsStore): void {
   memoryStore = structuredClone(store);
+  const serialized = JSON.stringify(store, null, 2);
   try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf-8");
+    fs.mkdirSync(activeDataDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(activeDataDir, STORE_FILENAME),
+      serialized,
+      "utf-8",
+    );
+    return;
   } catch {
-    // Ignore read-only filesystem errors (e.g. serverless runtime) and keep memoryStore
+    // Primary directory may be read-only (e.g. serverless runtime); retry in os.tmpdir()
+  }
+
+  if (activeDataDir !== FALLBACK_DATA_DIR) {
+    try {
+      activeDataDir = FALLBACK_DATA_DIR;
+      fs.mkdirSync(activeDataDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(activeDataDir, STORE_FILENAME),
+        serialized,
+        "utf-8",
+      );
+    } catch {
+      // Keep memoryStore if even tmpdir is unavailable
+    }
   }
 }
 

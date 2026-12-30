@@ -113,14 +113,20 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_orders_buyer_id ON public.orders(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_order_id ON public.disputes(order_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_buyer_id ON public.disputes(buyer_id);
 CREATE INDEX IF NOT EXISTS idx_disputes_status ON public.disputes(status);
 CREATE INDEX IF NOT EXISTS idx_traces_dispute_id ON public.agent_traces(dispute_id, step_order);
 CREATE INDEX IF NOT EXISTS idx_audit_created_at ON public.audit_logs(created_at DESC);
 
 -- ============================================================================
 -- Row Level Security (RLS)
--- Guest-First Demo Mode + Authenticated Store Owner policies
+-- Guest-First Demo Mode + Explicit Data API Grants
 -- ============================================================================
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 
 ALTER TABLE public.store_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.buyers ENABLE ROW LEVEL SECURITY;
@@ -136,9 +142,9 @@ BEGIN
   FOREACH tbl IN ARRAY ARRAY['store_policies','buyers','orders','disputes','agent_traces','audit_logs']
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS "demo_public_read_%I" ON public.%I', tbl, tbl);
-    EXECUTE format('CREATE POLICY "demo_public_read_%I" ON public.%I FOR SELECT TO anon, authenticated USING (true)', tbl, tbl);
     EXECUTE format('DROP POLICY IF EXISTS "demo_public_write_%I" ON public.%I', tbl, tbl);
-    EXECUTE format('CREATE POLICY "demo_public_write_%I" ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "demo_public_access_%I" ON public.%I', tbl, tbl);
+    EXECUTE format('CREATE POLICY "demo_public_access_%I" ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)', tbl, tbl);
   END LOOP;
 END $$;
 
